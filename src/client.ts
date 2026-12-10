@@ -32,7 +32,7 @@ export class PluggedInClient {
     this.config = {
       apiKey: config.apiKey,
       baseUrl: config.baseUrl || DEFAULT_BASE_URL,
-      timeout: config.timeout || DEFAULT_TIMEOUT,
+      timeout: config.timeout ?? DEFAULT_TIMEOUT,
       maxRetries: config.maxRetries || DEFAULT_MAX_RETRIES,
       debug: config.debug || false,
     };
