@@ -88,13 +88,16 @@ and create an API key in your running instance. Set these variables in the envir
 of the process that runs the SDK:
 
 ```dotenv
+# Same-machine loopback only
 PLUGGEDIN_BASE_URL=http://localhost:12005
 PLUGGEDIN_API_KEY=your-self-hosted-api-key
 ```
 
-Use your instance's web URL if it runs on another host or port. The SDK appends
-the `/api` paths itself. If you put these variables in a `.env` file, load that file
-before starting the SDK.
+The HTTP example is only for a loopback connection when the SDK and the app run
+on the same machine. For a remote instance, use its HTTPS URL, such as
+`https://pluggedin.example.com`, to protect the API key in transit. The SDK
+appends the `/api` paths itself. If you put these variables in a `.env` file,
+load that file before starting the SDK.
 
 ```typescript
 import { PluggedInClient } from 'pluggedinkit-js';
@@ -465,11 +468,14 @@ const config = client.getConfig();
 
 ## Environment Variables
 
-Store your API key in an environment variable. To connect to a custom instance, set its web URL as well:
+Store your API key in an environment variable and set the instance URL in
+`PLUGGEDIN_BASE_URL`. Use HTTPS for remote instances. The HTTP example below
+is only for loopback connections on the same machine.
 
 ```bash
 # .env
 PLUGGEDIN_API_KEY=your-api-key
+# Same-machine loopback only
 PLUGGEDIN_BASE_URL=http://localhost:12005
 ```
 
