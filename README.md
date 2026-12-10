@@ -10,7 +10,7 @@
 > [What this means](https://github.com/VeriTeknik/pluggedin-app/blob/main/PROJECT_STATUS.md)
 >
 > This client talks to the plugged.in API. Before the cutover we will release a version that points it to
-> v1.plugged.in. After December 31, 2026, point it at your own pluggedin-app instance.
+> v1.plugged.in. After December 31, 2026, [point it at your own pluggedin-app instance](#connect-to-a-self-hosted-instance).
 
 [![npm version](https://badge.fury.io/js/pluggedinkit-js.svg)](https://www.npmjs.com/package/pluggedinkit-js)
 [![Node.js Version](https://img.shields.io/node/v/pluggedinkit-js.svg)](https://www.npmjs.com/package/pluggedinkit-js)
@@ -78,8 +78,39 @@ Get your API key from your Plugged.in profile settings and initialize the client
 const client = new PluggedInClient({
   apiKey: process.env.PLUGGEDIN_API_KEY,
   // baseUrl defaults to https://plugged.in
-  // For local development, use: baseUrl: 'http://localhost:12005'
 });
+```
+
+### Connect to a self-hosted instance
+
+Follow the [Plugged.in Docker setup](https://github.com/VeriTeknik/pluggedin-app#self-hosting-builds-the-image-locally)
+and create an API key in your running instance. Set these variables in the environment
+of the process that runs the SDK:
+
+```dotenv
+# Same-machine loopback only
+PLUGGEDIN_BASE_URL=http://localhost:12005
+PLUGGEDIN_API_KEY=your-self-hosted-api-key
+```
+
+The HTTP example is only for a loopback connection when the SDK and the app run
+on the same machine. For a remote instance, use its HTTPS URL, such as
+`https://pluggedin.example.com`, to protect the API key in transit. The SDK
+appends the `/api` paths itself. If you put these variables in a `.env` file,
+load that file before starting the SDK.
+
+```typescript
+import { PluggedInClient } from 'pluggedinkit-js';
+
+const apiKey = process.env.PLUGGEDIN_API_KEY;
+const baseUrl = process.env.PLUGGEDIN_BASE_URL;
+if (!apiKey || !baseUrl) {
+  throw new Error('Set PLUGGEDIN_API_KEY and PLUGGEDIN_BASE_URL for your self-hosted instance');
+}
+
+const client = new PluggedInClient({ apiKey, baseUrl });
+const documents = await client.documents.list({ limit: 1 });
+console.log(`Found ${documents.total} documents`);
 ```
 
 ## Documentation
@@ -422,7 +453,7 @@ try {
 ```typescript
 const client = new PluggedInClient({
   apiKey: 'your-api-key',
-  baseUrl: 'https://api.plugged.in',
+  baseUrl: process.env.PLUGGEDIN_BASE_URL,
   timeout: 60000, // 60 seconds
   maxRetries: 5,
   debug: true // Enable debug logging
@@ -437,12 +468,15 @@ const config = client.getConfig();
 
 ## Environment Variables
 
-For security, store your API key in environment variables:
+Store your API key in an environment variable and set the instance URL in
+`PLUGGEDIN_BASE_URL`. Use HTTPS for remote instances. The HTTP example below
+is only for loopback connections on the same machine.
 
 ```bash
 # .env
 PLUGGEDIN_API_KEY=your-api-key
-PLUGGEDIN_BASE_URL=https://api.plugged.in
+# Same-machine loopback only
+PLUGGEDIN_BASE_URL=http://localhost:12005
 ```
 
 ```typescript
