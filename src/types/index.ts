@@ -5,6 +5,7 @@
 export interface ClientConfig {
   apiKey: string;
   baseUrl?: string;
+  /** Request timeout in milliseconds. Defaults to 30000; use 0 to disable it. */
   timeout?: number;
   maxRetries?: number;
   debug?: boolean;
